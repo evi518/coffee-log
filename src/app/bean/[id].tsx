@@ -1,4 +1,4 @@
-import { useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import {
   Button,
@@ -40,6 +40,7 @@ type Review = {
 
 export default function BeanDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
   const [bean, setBean] = useState<Bean | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [myId, setMyId] = useState<string | null>(null);
@@ -149,6 +150,14 @@ export default function BeanDetailScreen() {
       {bean.purchased_on ? <Text>購入日: {bean.purchased_on}</Text> : null}
       {bean.price ? <Text>価格: {bean.price}円</Text> : null}
 
+      <Button
+        title="豆の情報を編集"
+        color={colors.accent}
+        onPress={() =>
+          router.push({ pathname: "/edit-bean/[id]", params: { id: bean.id } })
+        }
+      />
+
       <Text style={styles.heading}>感想</Text>
       {reviews.length === 0 ? (
         <Text>まだ感想がありません</Text>
@@ -156,7 +165,7 @@ export default function BeanDetailScreen() {
         reviews.map((review) => (
           <View key={review.id} style={styles.card}>
             <Text style={styles.name}>
-              {review.user_id === myId ? "あなた" : "パーごん"}
+              {review.user_id === myId ? "あなた" : "うにさん"}の感想
             </Text>
             {review.rating ? (
               <Text style={styles.reviewStars}>
@@ -175,7 +184,7 @@ export default function BeanDetailScreen() {
           </View>
         ))
       )}
-      <Text style={styles.heading}>あなたの感想</Text>
+      <Text style={styles.heading}>感想</Text>
       <View style={styles.stars}>
         {[1, 2, 3, 4, 5].map((n) => (
           <Pressable key={n} onPress={() => setRating(n)}>
@@ -189,7 +198,6 @@ export default function BeanDetailScreen() {
         style={styles.input}
         value={memo}
         onChangeText={setMemo}
-        placeholderTextColor={colors.placeholder}
         placeholderTextColor={colors.placeholder}
         placeholder="苦みしっかり、後味すっきり など"
       />
