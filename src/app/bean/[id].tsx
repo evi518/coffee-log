@@ -10,6 +10,7 @@ import {
   View,
 } from "react-native";
 import { supabase } from "../../../supabase";
+import { todayText } from "../../date";
 import { colors } from "../../theme";
 
 type Bean = {
@@ -52,7 +53,7 @@ export default function BeanDetailScreen() {
   const [amountMl, setAmountMl] = useState("");
   const [doseG, setDoseG] = useState("");
   const [grind, setGrind] = useState("");
-  const [drankOn, setDrankOn] = useState("");
+  const [drankOn, setDrankOn] = useState(todayText);
 
   useFocusEffect(
     useCallback(() => {
@@ -74,25 +75,26 @@ export default function BeanDetailScreen() {
         const { data: reviewData, error: reviewError } = await supabase
           .from("reviews")
           .select("*")
-          .eq("bean_id", id);
+          .eq("bean_id", id)
+          .order("created_at", { ascending: false });
         if (reviewError) {
           setMessage("感想の読み込み失敗: " + reviewError.message);
           return;
         }
         setReviews(reviewData ?? []);
-        const mine = (reviewData ?? []).find(
-          (r) => r.user_id === userData.user?.id,
-        );
-        if (mine) {
-          setRating(mine.rating ?? 0);
-          setMemo(mine.memo ?? "");
-          setMenu(mine.menu ?? "");
-          setStrength(mine.strength ?? "");
-          setAmountMl(mine.amount_ml != null ? String(mine.amount_ml) : "");
-          setDoseG(mine.dose_g != null ? String(mine.dose_g) : "");
-          setGrind(mine.grind ?? "");
-          setDrankOn(mine.drank_on ?? "");
-        }
+        // const mine = (reviewData ?? []).find(
+        //   (r) => r.user_id === userData.user?.id,
+        // );
+        // if (mine) {
+        //   setRating(mine.rating ?? 0);
+        //   setMemo(mine.memo ?? "");
+        //   setMenu(mine.menu ?? "");
+        //   setStrength(mine.strength ?? "");
+        //   setAmountMl(mine.amount_ml != null ? String(mine.amount_ml) : "");
+        //   setDoseG(mine.dose_g != null ? String(mine.dose_g) : "");
+        //   setGrind(mine.grind ?? "");
+        //   setDrankOn(mine.drank_on ?? "");
+        // }
       };
       load();
     }, [id]),
@@ -103,29 +105,35 @@ export default function BeanDetailScreen() {
       setMessage("ログイン情報が取得できていません");
       return;
     }
-    const { error } = await supabase.from("reviews").upsert(
-      {
-        bean_id: id,
-        user_id: myId,
-        rating: rating > 0 ? rating : null,
-        memo: memo.trim() || null,
-        menu: menu.trim() || null,
-        strength: strength.trim() || null,
-        amount_ml: amountMl.trim() ? Number(amountMl) : null,
-        dose_g: doseG.trim() ? Number(doseG) : null,
-        grind: grind.trim() || null,
-        drank_on: drankOn.trim() || null,
-      },
-      { onConflict: "bean_id,user_id" },
-    );
+    const { error } = await supabase.from("reviews").insert({
+      bean_id: id,
+      user_id: myId,
+      rating: rating > 0 ? rating : null,
+      memo: memo.trim() || null,
+      menu: menu.trim() || null,
+      strength: strength.trim() || null,
+      amount_ml: amountMl.trim() ? Number(amountMl) : null,
+      dose_g: doseG.trim() ? Number(doseG) : null,
+      grind: grind.trim() || null,
+      drank_on: drankOn.trim() || null,
+    });
     if (error) {
       setMessage("保存失敗: " + error.message);
     } else {
       setMessage("感想を保存しました");
+      setRating(0);
+      setMemo("");
+      setMenu("");
+      setStrength("");
+      setAmountMl("");
+      setDoseG("");
+      setGrind("");
+      setDrankOn(todayText());
       const { data } = await supabase
         .from("reviews")
         .select("*")
-        .eq("bean_id", id);
+        .eq("bean_id", id)
+        .order("created_at", { ascending: false });
       setReviews(data ?? []);
     }
   }
@@ -181,6 +189,18 @@ export default function BeanDetailScreen() {
             {review.dose_g ? <Text>豆の量: {review.dose_g}g</Text> : null}
             {review.grind ? <Text>挽き目: {review.grind}</Text> : null}
             {review.drank_on ? <Text>飲んだ日: {review.drank_on}</Text> : null}
+            {review.user_id === myId ? (
+              <Pressable
+                onPress={() =>
+                  router.push({
+                    pathname: "/edit-review/[id]",
+                    params: { id: review.id },
+                  })
+                }
+              >
+                <Text style={styles.editLink}>この感想を編集</Text>
+              </Pressable>
+            ) : null}
           </View>
         ))
       )}
@@ -204,22 +224,24 @@ export default function BeanDetailScreen() {
 
       <Text>メニュー</Text>
       <View style={styles.chips}>
-        {["エスプレッソ", "スペシャルティ", "ジャポーネ"].map((option) => (
-          <Pressable
-            key={option}
-            style={[styles.chip, menu === option && styles.chipSelected]}
-            onPress={() => setMenu(menu === option ? "" : option)}
-          >
-            <Text
-              style={[
-                styles.chipText,
-                menu === option && styles.chipTextSelected,
-              ]}
+        {["エスプレッソ", "スペシャルティ", "ジャポーネ", "カプチーノ"].map(
+          (option) => (
+            <Pressable
+              key={option}
+              style={[styles.chip, menu === option && styles.chipSelected]}
+              onPress={() => setMenu(menu === option ? "" : option)}
             >
-              {option}
-            </Text>
-          </Pressable>
-        ))}
+              <Text
+                style={[
+                  styles.chipText,
+                  menu === option && styles.chipTextSelected,
+                ]}
+              >
+                {option}
+              </Text>
+            </Pressable>
+          ),
+        )}
       </View>
 
       <Text>濃さ</Text>
@@ -320,4 +342,5 @@ const styles = StyleSheet.create({
   },
   chipText: { color: colors.text },
   chipTextSelected: { color: "#FFFFFF", fontWeight: "bold" },
+  editLink: { color: colors.accent, fontWeight: "bold", marginTop: 4 },
 });

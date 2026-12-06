@@ -2,6 +2,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Button, ScrollView, StyleSheet, Text, TextInput } from "react-native";
 import { supabase } from "../../supabase";
+import { todayText } from "../date";
 import { colors } from "../theme";
 
 export default function NewBeanScreen() {
@@ -13,7 +14,7 @@ export default function NewBeanScreen() {
   const [process, setProcess] = useState("");
   const [roastedOn, setRoastedOn] = useState("");
   const [weightG, setWeightG] = useState("");
-  const [purchasedOn, setPurchasedOn] = useState("");
+  const [purchasedOn, setPurchasedOn] = useState(todayText);
   const [price, setPrice] = useState("");
   const [message, setMessage] = useState("");
 
