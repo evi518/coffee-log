@@ -2,6 +2,7 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import { Button, Pressable, ScrollView, StyleSheet, Text } from "react-native";
 import { supabase } from "../../supabase";
+import { colors } from "../theme";
 
 type Bean = {
   id: string;
@@ -35,7 +36,11 @@ export default function BeansScreen() {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.title}>コーヒー豆一覧</Text>
-      <Button title="豆を登録" onPress={() => router.push("/new-bean")} />
+      <Button
+        title="豆を登録"
+        color={colors.primary}
+        onPress={() => router.push("/new-bean")}
+      />
       {message ? <Text>{message}</Text> : null}
       {beans.length === 0 ? (
         <Text>まだ豆が登録されていません</Text>
@@ -49,9 +54,11 @@ export default function BeansScreen() {
             }
           >
             <Text style={styles.name}>{bean.name}</Text>
-            {bean.roaster ? <Text>{bean.roaster}</Text> : null}
+            {bean.roaster ? (
+              <Text style={styles.sub}>{bean.roaster}</Text>
+            ) : null}
             {bean.purchased_on ? (
-              <Text>購入日: {bean.purchased_on}</Text>
+              <Text style={styles.sub}>購入日: {bean.purchased_on}</Text>
             ) : null}
           </Pressable>
         ))
@@ -62,7 +69,15 @@ export default function BeansScreen() {
 
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 12 },
-  title: { fontSize: 24, fontWeight: "bold" },
-  card: { borderWidth: 1, borderColor: "#ccc", borderRadius: 8, padding: 12 },
-  name: { fontSize: 18, fontWeight: "bold" },
+  title: { fontSize: 24, fontWeight: "bold", color: colors.text },
+  card: {
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 12,
+    padding: 16,
+    gap: 4,
+  },
+  name: { fontSize: 18, fontWeight: "bold", color: colors.text },
+  sub: { color: colors.muted },
 });

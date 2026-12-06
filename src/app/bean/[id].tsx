@@ -10,6 +10,7 @@ import {
   View,
 } from "react-native";
 import { supabase } from "../../../supabase";
+import { colors } from "../../theme";
 
 type Bean = {
   id: string;
@@ -157,7 +158,11 @@ export default function BeanDetailScreen() {
             <Text style={styles.name}>
               {review.user_id === myId ? "あなた" : "パーごん"}
             </Text>
-            {review.rating ? <Text>{"★".repeat(review.rating)}</Text> : null}
+            {review.rating ? (
+              <Text style={styles.reviewStars}>
+                {"★".repeat(review.rating)}
+              </Text>
+            ) : null}
             {review.memo ? <Text>{review.memo}</Text> : null}
             {review.menu ? <Text>メニュー: {review.menu}</Text> : null}
             {review.strength ? <Text>濃さ: {review.strength}</Text> : null}
@@ -184,22 +189,37 @@ export default function BeanDetailScreen() {
         style={styles.input}
         value={memo}
         onChangeText={setMemo}
+        placeholderTextColor={colors.placeholder}
+        placeholderTextColor={colors.placeholder}
         placeholder="苦みしっかり、後味すっきり など"
       />
 
       <Text>メニュー</Text>
-      <TextInput
-        style={styles.input}
-        value={menu}
-        onChangeText={setMenu}
-        placeholder="エスプレッソ / アメリカーノ / カフェラテ"
-      />
+      <View style={styles.chips}>
+        {["エスプレッソ", "スペシャルティ", "ジャポーネ"].map((option) => (
+          <Pressable
+            key={option}
+            style={[styles.chip, menu === option && styles.chipSelected]}
+            onPress={() => setMenu(menu === option ? "" : option)}
+          >
+            <Text
+              style={[
+                styles.chipText,
+                menu === option && styles.chipTextSelected,
+              ]}
+            >
+              {option}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
 
       <Text>濃さ</Text>
       <TextInput
         style={styles.input}
         value={strength}
         onChangeText={setStrength}
+        placeholderTextColor={colors.placeholder}
         placeholder="マグニフィカの濃さ設定"
       />
 
@@ -208,6 +228,7 @@ export default function BeanDetailScreen() {
         style={styles.input}
         value={amountMl}
         onChangeText={setAmountMl}
+        placeholderTextColor={colors.placeholder}
         placeholder="40"
         keyboardType="numeric"
       />
@@ -217,6 +238,7 @@ export default function BeanDetailScreen() {
         style={styles.input}
         value={doseG}
         onChangeText={setDoseG}
+        placeholderTextColor={colors.placeholder}
         placeholder="18"
         keyboardType="numeric"
       />
@@ -226,6 +248,7 @@ export default function BeanDetailScreen() {
         style={styles.input}
         value={grind}
         onChangeText={setGrind}
+        placeholderTextColor={colors.placeholder}
         placeholder="マグニフィカの挽き目ダイヤル"
       />
 
@@ -234,10 +257,11 @@ export default function BeanDetailScreen() {
         style={styles.input}
         value={drankOn}
         onChangeText={setDrankOn}
+        placeholderTextColor={colors.placeholder}
         placeholder="2026-12-06"
       />
 
-      <Button title="感想を保存" onPress={saveReview} />
+      <Button title="感想を保存" color={colors.primary} onPress={saveReview} />
       {message ? <Text>{message}</Text> : null}
     </ScrollView>
   );
@@ -245,23 +269,47 @@ export default function BeanDetailScreen() {
 
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 8 },
-  title: { fontSize: 24, fontWeight: "bold" },
-  heading: { fontSize: 20, fontWeight: "bold", marginTop: 16 },
+  title: { fontSize: 24, fontWeight: "bold", color: colors.text },
+  heading: {
+    fontSize: 20,
+    fontWeight: "bold",
+    color: colors.text,
+    marginTop: 16,
+  },
   card: {
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 8,
-    padding: 12,
+    borderColor: colors.border,
+    borderRadius: 12,
+    padding: 16,
     gap: 4,
   },
-  name: { fontSize: 16, fontWeight: "bold" },
+  name: { fontSize: 16, fontWeight: "bold", color: colors.text },
+  reviewStars: { color: colors.star, fontSize: 16 },
   input: {
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 8,
-    padding: 10,
+    borderColor: colors.border,
+    borderRadius: 10,
+    padding: 12,
     marginBottom: 8,
+    color: colors.text,
   },
   stars: { flexDirection: "row", gap: 4 },
-  star: { fontSize: 32 },
+  star: { fontSize: 32, color: colors.star },
+  chips: { flexDirection: "row", gap: 8, marginBottom: 8 },
+  chip: {
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 999,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+  },
+  chipSelected: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  chipText: { color: colors.text },
+  chipTextSelected: { color: "#FFFFFF", fontWeight: "bold" },
 });

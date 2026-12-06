@@ -2,6 +2,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Button, ScrollView, StyleSheet, Text, TextInput } from "react-native";
 import { supabase } from "../../supabase";
+import { colors } from "../theme";
 
 export default function NewBeanScreen() {
   const router = useRouter();
@@ -50,6 +51,7 @@ export default function NewBeanScreen() {
         style={styles.input}
         value={name}
         onChangeText={setName}
+        placeholderTextColor={colors.placeholder}
         placeholder="スペシャルブレンド"
       />
 
@@ -58,6 +60,7 @@ export default function NewBeanScreen() {
         style={styles.input}
         value={roaster}
         onChangeText={setRoaster}
+        placeholderTextColor={colors.placeholder}
         placeholder="カルディ"
       />
 
@@ -66,6 +69,7 @@ export default function NewBeanScreen() {
         style={styles.input}
         value={origin}
         onChangeText={setOrigin}
+        placeholderTextColor={colors.placeholder}
         placeholder="ブラジル、コロンビア など"
       />
 
@@ -74,6 +78,7 @@ export default function NewBeanScreen() {
         style={styles.input}
         value={roastLevel}
         onChangeText={setRoastLevel}
+        placeholderTextColor={colors.placeholder}
         placeholder="中深煎り など"
       />
 
@@ -82,6 +87,7 @@ export default function NewBeanScreen() {
         style={styles.input}
         value={process}
         onChangeText={setProcess}
+        placeholderTextColor={colors.placeholder}
         placeholder="ウォッシュド など"
       />
 
@@ -90,6 +96,7 @@ export default function NewBeanScreen() {
         style={styles.input}
         value={roastedOn}
         onChangeText={setRoastedOn}
+        placeholderTextColor={colors.placeholder}
         placeholder="2026-12-01"
       />
 
@@ -98,6 +105,7 @@ export default function NewBeanScreen() {
         style={styles.input}
         value={weightG}
         onChangeText={setWeightG}
+        placeholderTextColor={colors.placeholder}
         placeholder="200"
         keyboardType="numeric"
       />
@@ -107,6 +115,7 @@ export default function NewBeanScreen() {
         style={styles.input}
         value={purchasedOn}
         onChangeText={setPurchasedOn}
+        placeholderTextColor={colors.placeholder}
         placeholder="2026-12-06"
       />
 
@@ -115,11 +124,12 @@ export default function NewBeanScreen() {
         style={styles.input}
         value={price}
         onChangeText={setPrice}
+        placeholderTextColor={colors.placeholder}
         placeholder="1000"
         keyboardType="numeric"
       />
 
-      <Button title="登録する" onPress={save} />
+      <Button title="登録する" color={colors.primary} onPress={save} />
       {message ? <Text>{message}</Text> : null}
     </ScrollView>
   );
@@ -127,12 +137,19 @@ export default function NewBeanScreen() {
 
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 8 },
-  title: { fontSize: 24, fontWeight: "bold", marginBottom: 8 },
-  input: {
-    borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 8,
-    padding: 10,
+  title: {
+    fontSize: 24,
+    fontWeight: "bold",
+    color: colors.text,
     marginBottom: 8,
+  },
+  input: {
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 8,
+    color: colors.text,
   },
 });
