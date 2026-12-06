@@ -1,6 +1,6 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
-import { Button, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Button, Pressable, ScrollView, StyleSheet, Text } from "react-native";
 import { supabase } from "../../supabase";
 
 type Bean = {
@@ -41,13 +41,19 @@ export default function BeansScreen() {
         <Text>まだ豆が登録されていません</Text>
       ) : (
         beans.map((bean) => (
-          <View key={bean.id} style={styles.card}>
+          <Pressable
+            key={bean.id}
+            style={styles.card}
+            onPress={() =>
+              router.push({ pathname: "/bean/[id]", params: { id: bean.id } })
+            }
+          >
             <Text style={styles.name}>{bean.name}</Text>
             {bean.roaster ? <Text>{bean.roaster}</Text> : null}
             {bean.purchased_on ? (
               <Text>購入日: {bean.purchased_on}</Text>
             ) : null}
-          </View>
+          </Pressable>
         ))
       )}
     </ScrollView>
