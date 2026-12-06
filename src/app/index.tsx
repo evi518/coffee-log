@@ -1,4 +1,5 @@
 // 仮のログイン画面（Supabase接続確認用）
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Button, StyleSheet, Text, TextInput, View } from "react-native";
 import { supabase } from "../../supabase";
@@ -7,6 +8,7 @@ export default function HomeScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
+  const router = useRouter();
 
   // ログインする
   async function signIn() {
@@ -17,7 +19,7 @@ export default function HomeScreen() {
     if (error) {
       setMessage("エラー：" + error.message);
     } else {
-      setMessage("ログイン成功：" + data.user?.email);
+      router.replace("/beans");
     }
   }
 

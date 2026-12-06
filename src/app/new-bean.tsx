@@ -1,0 +1,138 @@
+import { useRouter } from "expo-router";
+import { useState } from "react";
+import { Button, ScrollView, StyleSheet, Text, TextInput } from "react-native";
+import { supabase } from "../../supabase";
+
+export default function NewBeanScreen() {
+  const router = useRouter();
+  const [name, setName] = useState("");
+  const [roaster, setRoaster] = useState("");
+  const [origin, setOrigin] = useState("");
+  const [roastLevel, setRoastLevel] = useState("");
+  const [process, setProcess] = useState("");
+  const [roastedOn, setRoastedOn] = useState("");
+  const [weightG, setWeightG] = useState("");
+  const [purchasedOn, setPurchasedOn] = useState("");
+  const [price, setPrice] = useState("");
+  const [message, setMessage] = useState("");
+
+  async function save() {
+    if (!name.trim()) {
+      setMessage("豆の名前は必須です");
+      return;
+    }
+    const { data: userData } = await supabase.auth.getUser();
+    const { error } = await supabase.from("beans").insert({
+      name: name.trim(),
+      roaster: roaster.trim() || null,
+      origin: origin.trim() || null,
+      roast_level: roastLevel.trim() || null,
+      process: process.trim() || null,
+      roasted_on: roastedOn.trim() || null,
+      weight_g: weightG.trim() ? Number(weightG) : null,
+      purchased_on: purchasedOn.trim() || null,
+      price: price.trim() ? Number(price) : null,
+      created_by: userData.user?.id ?? null,
+    });
+    if (error) {
+      setMessage("登録失敗: " + error.message);
+    } else {
+      router.back();
+    }
+  }
+
+  return (
+    <ScrollView contentContainerStyle={styles.container}>
+      <Text style={styles.title}>豆を登録</Text>
+
+      <Text>豆の名前（必須）</Text>
+      <TextInput
+        style={styles.input}
+        value={name}
+        onChangeText={setName}
+        placeholder="スペシャルブレンド"
+      />
+
+      <Text>購入店・焙煎店</Text>
+      <TextInput
+        style={styles.input}
+        value={roaster}
+        onChangeText={setRoaster}
+        placeholder="カルディ"
+      />
+
+      <Text>産地</Text>
+      <TextInput
+        style={styles.input}
+        value={origin}
+        onChangeText={setOrigin}
+        placeholder="ブラジル、コロンビア など"
+      />
+
+      <Text>焙煎度</Text>
+      <TextInput
+        style={styles.input}
+        value={roastLevel}
+        onChangeText={setRoastLevel}
+        placeholder="中深煎り など"
+      />
+
+      <Text>精製方法</Text>
+      <TextInput
+        style={styles.input}
+        value={process}
+        onChangeText={setProcess}
+        placeholder="ウォッシュド など"
+      />
+
+      <Text>焙煎日（YYYY-MM-DD）</Text>
+      <TextInput
+        style={styles.input}
+        value={roastedOn}
+        onChangeText={setRoastedOn}
+        placeholder="2026-12-01"
+      />
+
+      <Text>内容量（g）</Text>
+      <TextInput
+        style={styles.input}
+        value={weightG}
+        onChangeText={setWeightG}
+        placeholder="200"
+        keyboardType="numeric"
+      />
+
+      <Text>購入日（YYYY-MM-DD）</Text>
+      <TextInput
+        style={styles.input}
+        value={purchasedOn}
+        onChangeText={setPurchasedOn}
+        placeholder="2026-12-06"
+      />
+
+      <Text>価格（円）</Text>
+      <TextInput
+        style={styles.input}
+        value={price}
+        onChangeText={setPrice}
+        placeholder="1000"
+        keyboardType="numeric"
+      />
+
+      <Button title="登録する" onPress={save} />
+      {message ? <Text>{message}</Text> : null}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { padding: 24, gap: 8 },
+  title: { fontSize: 24, fontWeight: "bold", marginBottom: 8 },
+  input: {
+    borderWidth: 1,
+    borderColor: "#ccc",
+    borderRadius: 8,
+    padding: 10,
+    marginBottom: 8,
+  },
+});
